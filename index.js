@@ -14,7 +14,7 @@ const WINNERS = 3;
 const EVENT_TIME = 5 * 60 * 60 * 1000;
 const TIMEZONE = "America/Toronto";
 
-// for render
+// for render lol
 http.createServer((req, res) => res.end("bot is online")).listen(process.env.PORT || 3000);
 
 let db = {};
@@ -47,12 +47,12 @@ function getUser(g, id) {
 function panelMessage() {
   const embed = new EmbedBuilder()
     .setColor(0xc0392b)
-    .setTitle("🎄 Christmas Gift")
+    .setTitle("Christmas Gift")
     .setDescription(
-      `Send **${NEEDED} messages** today to get **1 coin** 🪙\n\n` +
+      `Send **${NEEDED} messages** today to get **1 coin**\n\n` +
       `When the staff starts the event, click **Join** (costs 1 coin). It lasts **5 hours**.\n` +
-      `At the end, **${WINNERS} players** are picked and get the **${ROLE_NAME}** role 🎅\n\n` +
-      `Winners: open a ticket to claim your gift!`
+      `At the end, **${WINNERS} players** are picked and get the **${ROLE_NAME}** role\n\n` +
+      `Winners: open a ticket to claim your gift XD`
     );
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("mycoins").setLabel("My progress").setStyle(ButtonStyle.Success)
@@ -122,10 +122,10 @@ async function endEvent(guild) {
   if (!channel) return;
 
   if (winners.length === 0) {
-    return channel.send("🎄 The event is over, but nobody joined. See you next time!").catch(console.log);
+    return channel.send("The event is over, but nobody joined lol. See you next time!").catch(console.log);
   }
 
-  let text = `🎅 **The event is over!**\n\nCongrats ${winners.map(id => `<@${id}>`).join(", ")}, you are now **${ROLE_NAME}**!\nOpen a ticket to claim your gift 🎁`;
+  let text = `**The event is over!**\n\nCongrats ${winners.map(id => `<@${id}>`).join(", ")}, you are now **${ROLE_NAME}**!\nOpen a ticket to claim your gift XD`;
   if (failed) text += "\n\n(Staff: I couldn't give the role to everyone, please check my permissions)";
   await channel.send(text).catch(console.log);
 }
@@ -173,7 +173,7 @@ const cooldown = new Map();
 client.on(Events.MessageCreate, message => {
   if (!message.guild || message.author.bot) return;
 
-  // small anti spam, 1 message counted every 3 sec
+  // anti spam XD 1 message every 3 sec
   const key = message.guild.id + message.author.id;
   if (Date.now() - (cooldown.get(key) || 0) < 3000) return;
   cooldown.set(key, Date.now());
@@ -187,7 +187,7 @@ client.on(Events.MessageCreate, message => {
     u.coin = 1;
     u.msg = 0;
     // DM so only this person can see it
-    message.author.send(`🪙 You got **1 coin** in **${message.guild.name}**! Use it to join the Christmas event 🎄`)
+    message.author.send(`yo you got **1 coin** in **${message.guild.name}** XD use it to join the Christmas event`)
       .catch(() => {}); // dms closed, they can still check with My progress
   }
   // save evrything
@@ -202,26 +202,26 @@ client.on(Events.InteractionCreate, async interaction => {
   try {
     if (interaction.isButton() && interaction.customId === "mycoins") {
       const u = getUser(g, interaction.user.id);
-      if (g.event && g.event.players.includes(interaction.user.id)) return await hidden("🎄 You joined the event, good luck!");
-      if (u.coin >= 1) return await hidden("🪙 You have 1 coin! Use it to join the event.");
-      return await hidden(`📨 ${u.msg}/${NEEDED} messages today`);
+      if (g.event && g.event.players.includes(interaction.user.id)) return await hidden("You already joined the event, good luck lol");
+      if (u.coin >= 1) return await hidden("You have 1 coin, use it to join the event XD");
+      return await hidden(`${u.msg}/${NEEDED} messages today`);
     }
 
     if (interaction.isButton() && interaction.customId === "join") {
       if (!g.event || Date.now() >= g.event.end) return await hidden("There is no event running right now.");
-      if (g.event.players.includes(interaction.user.id)) return await hidden("You already joined 🎄");
+      if (g.event.players.includes(interaction.user.id)) return await hidden("You already joined lol");
       const u = getUser(g, interaction.user.id);
-      if (u.coin < 1) return await hidden(` You need 1 coin to join. Progress: ${u.msg}/${NEEDED} messages`);
+      if (u.coin < 1) return await hidden(`You need 1 coin to join. Progress: ${u.msg}/${NEEDED} messages`);
       u.coin--;
       g.event.players.push(interaction.user.id);
       save();
-      return await hidden(" You spent 1 coin and joined the event. Good luck by Olwinter cat");
+      return await hidden("You spent 1 coin and joined the event, good luck XD");
     }
 
     if (!interaction.isChatInputCommand()) return;
 
     if (!interaction.member.roles.cache.has(STAFF_ROLE_ID)) {
-      return await hidden("❌ Only staff can use this.");
+      return await hidden("Only staff can use this lol");
     }
 
     if (interaction.commandName === "panelchristmas") {
@@ -229,7 +229,7 @@ client.on(Events.InteractionCreate, async interaction => {
       g.panel = interaction.channelId;
       g.panelDay = today();
       save();
-      return await hidden("Panel sednded yes broo");
+      return await hidden("Panel sent. A new one will be posted here every day.");
     }
 
     if (interaction.commandName === "events") {
@@ -244,7 +244,7 @@ client.on(Events.InteractionCreate, async interaction => {
         g.lastEvent = today();
         save();
         return await interaction.reply({
-          content: `🎄 **The Christmas event has started!**\nClick the button to join (1 coin). It ends <t:${Math.floor(end / 1000)}:R> 🪙`,
+          content: `**The Christmas event has started!**\nClick the button to join (1 coin). It ends <t:${Math.floor(end / 1000)}:R>`,
           components: [joinRow()]
         });
       }
